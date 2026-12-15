@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart AI Assistant - ผู้ช่วยอัจฉริยะ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://js.puter.com/v2/"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #06b6d4;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --radius: 12px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 10px; font-size: 1.5rem; font-weight: 700; text-decoration: none; color: white; cursor: pointer; }
+        .logo-icon { font-size: 2rem; }
+        nav ul { display: flex; list-style: none; gap: 1.5rem; }
+        nav a, .nav-link {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        nav a:hover, .nav-link:hover, .nav-link.active { opacity: 0.9; text-decoration: underline; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .hero { text-align: center; padding: 4rem 1rem; background: linear-gradient(180deg, #eef2ff 0%, var(--bg) 100%); }
+        .hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero p { font-size: 1.25rem; color: var(--text-light); max-width: 700px; margin: 0 auto 2rem; }
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+        .btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-secondary { background: white; color: var(--primary); border: 2px solid var(--primary); }
+        .btn-secondary:hover { background: #eef2ff; }
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-group { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+        .categories { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin: 3rem 0; }
+        .category-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: transform 0.2s;
+            border: 1px solid var(--border);
+        }
+        .category-card:hover { transform: translateY(-5px); }
+        .category-card h3 { margin: 1rem 0 0.5rem; color: var(--primary); }
+        .category-icon { font-size: 2.5rem; }
+        .chat-container {
+            display: flex;
+            height: calc(100vh - 80px);
+            max-width: 1400px;
+            margin: 1rem auto;
+            background: var(--card);
+            box-shadow: var(--shadow);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        .sidebar {
+            width: 280px;
+            background: #f1f5f9;
+            border-right: 1px solid var(--border);
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .sidebar h3 { font-size: 1rem; color: var(--text-light); margin-bottom: 0.5rem; }
+        .category-btn, .history-item {
+            padding: 0.6rem 1rem;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+        }
+        .category-btn:hover, .history-item:hover { background: #eef2ff; border-color: var(--primary); }
+        .chat-main { flex: 1; display: flex; flex-direction: column; }
+        .chat-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+        }
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background: #f8fafc;
+        }
+        .message {
+            max-width: 80%;
+            padding: 0.8rem 1.2rem;
+            border-radius: 18px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+        .message.user {
+            align-self: flex-end;
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .message.ai {
+            align-self: flex-start;
+            background: white;
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .message .sender { font-weight: 600; font-size: 0.8rem; margin-bottom: 0.3rem; opacity: 0.8; }
+        .typing { opacity: 0.6; font-style: italic; }
+        .input-area {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+            background: white;
+            display: flex;
+            gap: 0.5rem;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            font-size: 1rem;
+            outline: none;
+            font-family: inherit;
+        }
+        .input-area input:focus { border-color: var(--primary); }
+        .input-area button { padding: 0.75rem 1.5rem; border-radius: 24px; }
+        .about-content {
+            max-width: 800px;
+            margin: 2rem auto;
+            background: var(--card);
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        .about-content h2 { color: var(--primary); margin: 1.5rem 0 0.5rem; }
+        .about-content ul { margin-left: 1.5rem; margin-bottom: 1rem; }
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-light);
+            border-top: 1px solid var(--border);
+            margin-top: 3rem;
+            background: white;
+        }
+        .status { font-size: 0.85rem; color: var(--text-light); margin-top: 0.5rem; }
+        .signed-in { color: var(--success); }
+        @media (max-width: 768px) {
+            .chat-container { flex-direction: column; height: auto; min-height: calc(100vh - 120px); }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); max-height: 200px; }
+            nav ul { gap: 1rem; font-size: 0.9rem; }
+            .hero h1 { font-size: 2rem; }
+            .message { max-width: 90%; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo" onclick="showPage('home')">
+                <span class="logo-icon">🤖</span>
+                <span>Smart AI Assistant</span>
+            </div>
+            <ul>
+                <li><span class="nav-link active" data-page="home" onclick="showPage('home')">หน้าแรก</span></li>
+                <li><span class="nav-link" data-page="chat" onclick="showPage('chat')">แชต AI</span></li>
+                <li><span class="nav-link" data-page="history" onclick="showPage('history')">ประวัติ</span></li>
+                <li><span class="nav-link" data-page="about" onclick="showPage('about')">เกี่ยวกับเรา</span></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- หน้าแรก -->
+    <div id="page-home" class="page active">
+        <section class="hero">
+            <div class="container">
+                <h1>Smart AI Assistant</h1>
+                <p>ผู้ช่วยอัจฉริยะสำหรับนักเรียนและนักศึกษา ช่วยตอบคำถาม อธิบายบทเรียน สรุปเนื้อหา และแนะนำการจัดการเวลา</p>
+                <div class="btn-group">
+                    <button class="btn" onclick="showPage('chat')">เริ่มสนทนาเลย</button>
+                    <button class="btn btn-secondary" onclick="showPage('about')">เกี่ยวกับโครงการ</button>
+                </div>
+            </div>
+        </section>
+        <section class="container">
+            <h2 style="text-align: center; margin: 2rem 0 1rem; color: var(--primary);">หมวดหมู่การใช้งาน</h2>
+            <div class="categories">
+                <div class="category-card">
+                    <div class="category-icon">📚</div>
+                    <h3>การเรียนและการศึกษา</h3>
+                    <p>อธิบายบทเรียน ช่วยทำการบ้าน และสรุปเนื้อหาวิชาต่าง ๆ</p>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon">✍️</div>
+                    <h3>การเขียนและสรุปข้อความ</h3>
+                    <p>ช่วยเขียนเรียงความ สรุปบทความ และปรับปรุงภาษา</p>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon">💻</div>
+                    <h3>การเขียนโปรแกรม</h3>
+                    <p>อธิบายโค้ด ช่วยแก้บั๊ก และแนะนำแนวทางการเขียนโปรแกรม</p>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon">🌍</div>
+                    <h3>ความรู้ทั่วไป</h3>
+                    <p>ตอบคำถามทั่วไป แนะนำการจัดการเวลา และชีวิตประจำวัน</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- หน้าแชต -->
+    <div id="page-chat" class="page">
+        <div class="chat-container">
+            <aside class="sidebar">
+                <div>
+                    <h3>หมวดหมู่</h3>
+                    <button class="category-btn" onclick="setCategory('education')">📚 การเรียนและการศึกษา</button>
+                    <button class="category-btn" onclick="setCategory('writing')">✍️ การเขียนและสรุปข้อความ</button>
+                    <button class="category-btn" onclick="setCategory('coding')">💻 การเขียนโปรแกรม</button>
+                    <button class="category-btn" onclick="setCategory('general')">🌍 ความรู้ทั่วไป</button>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <h3>การจัดการ</h3>
+                    <button class="btn" style="width: 100%; margin-bottom: 0.5rem;" onclick="newConversation()">เริ่มบทสนทนาใหม่</button>
+                    <button class="btn btn-danger" style="width: 100%;" onclick="clearCurrentChat()">ล้างประวัติแชตนี้</button>
+                </div>
+                <div class="status" id="authStatus">สถานะ: กำลังตรวจสอบ...</div>
+                <button class="btn btn-secondary" style="width: 100%;" onclick="checkAuth()">เข้าสู่ระบบ Puter (สำหรับ AI จริง)</button>
+            </aside>
+            <div class="chat-main">
+                <div class="chat-header">
+                    <h2>Smart AI Assistant</h2>
+                    <span id="currentCategory" style="color: var(--text-light); font-size: 0.9rem;">ความรู้ทั่วไป</span>
+                </div>
+                <div class="messages" id="messages">
+                    <div class="message ai">
+                        <div class="sender">Smart AI</div>
+                        สวัสดีครับ! ผมคือ Smart AI Assistant ผู้ช่วยอัจฉริยะสำหรับนักเรียนและนักศึกษา<br>
+                        ผมช่วยตอบคำถาม อธิบายบทเรียน สรุปเนื้อหา หรือแนะนำการจัดการเวลาได้เลยครับ<br>
+                        พิมพ์คำถามของคุณด้านล่างได้เลย!
+                    </div>
+                </div>
+                <div class="input-area">
+                    <input type="text" id="userInput" placeholder="พิมพ์ข้อความหรือคำถามของคุณที่นี่..." onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button class="btn" onclick="sendMessage()">ส่ง</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- หน้าประวัติ -->
+    <div id="page-history" class="page">
+        <div class="about-content">
+            <h1>ประวัติการสนทนา</h1>
+            <p>รายการบทสนทนาที่ผ่านมา (เก็บในเครื่องของคุณผ่าน LocalStorage)</p>
+            <div style="margin: 1.5rem 0; display: flex; gap: 1rem; flex-wrap: wrap;">
+                <button class="btn btn-danger" onclick="clearAllHistory()">ล้างประวัติทั้งหมด</button>
+                <button class="btn" onclick="showPage('chat')">เริ่มสนทนาใหม่</button>
+            </div>
+            <div id="historyContainer" style="max-height: 600px; overflow-y: auto;"></div>
+            <p id="emptyMessage" style="text-align: center; color: var(--text-light); margin-top: 2rem; display: none;">
+                ยังไม่มีประวัติการสนทนา ลองเริ่มแชตดูสิ!
+            </p>
+        </div>
+    </div>
+
+    <!-- หน้าเกี่ยวกับ -->
+    <div id="page-about" class="page">
+        <div class="about-content">
+            <h1>เกี่ยวกับโครงการ Smart AI Assistant</h1>
+            <h2>ที่มาของโครงการ</h2>
+            <p>โครงการนี้เกิดจากแนวคิดในการสร้างเครื่องมือช่วยเหลือนักเรียนและนักศึกษาให้สามารถเข้าถึงความรู้และคำแนะนำได้อย่างสะดวก รวดเร็ว และเหมาะกับยุคดิจิทัล โดยใช้เทคโนโลยี AI เป็นตัวช่วยหลัก</p>
+            <h2>วัตถุประสงค์</h2>
+            <ul>
+                <li>ช่วยตอบคำถามทั่วไปและคำถามด้านการเรียน</li>
+                <li>ช่วยอธิบายบทเรียนที่ยากให้เข้าใจง่ายขึ้น</li>
+                <li>ช่วยสรุปเนื้อหาการเรียนเพื่อการทบทวน</li>
+                <li>ช่วยแนะนำการทำงานและการจัดการเวลาอย่างมีประสิทธิภาพ</li>
+            </ul>
+            <h2>เทคโนโลยีที่ใช้</h2>
+            <ul>
+                <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript (Vanilla)</li>
+                <li><strong>AI Engine:</strong> Puter.js (เชื่อมต่อกับโมเดล AI ชั้นนำ โดยไม่ต้องใส่ API Key ในโค้ด)</li>
+                <li><strong>Storage:</strong> LocalStorage สำหรับเก็บประวัติการสนทนา</li>
+            </ul>
+            <p><em>หมายเหตุ: ระบบใช้ Puter.js ซึ่งผู้ใช้สามารถเข้าสู่ระบบ Puter เพื่อใช้งาน AI จริงได้ โดยไม่ต้องเปิดเผย API Key ในโค้ดหน้าเว็บไซต์ เพื่อความปลอดภัย</em></p>
+            <h2>ผู้พัฒนาโครงการ</h2>
+            <p><strong>นายธีรภัทร อนันต์ประเสริฐ</strong></p>
+            <p>นักเรียน/นักศึกษาผู้พัฒนาโครงการ Smart AI Assistant เพื่อเป็นเครื่องมือช่วยเหลือเพื่อนนักเรียนในการเรียนและการใช้ชีวิตประจำวัน</p>
+            <h2>ประโยชน์ที่ได้รับ</h2>
+            <ul>
+                <li>นักเรียนสามารถถามคำถามและได้รับคำตอบที่เข้าใจง่ายได้ตลอดเวลา</li>
+                <li>ช่วยประหยัดเวลาในการค้นหาข้อมูลและสรุปเนื้อหา</li>
+                <li>ส่งเสริมการเรียนรู้ด้วยตนเอง</li>
+                <li>ฝึกทักษะการใช้เทคโนโลยี AI อย่างสร้างสรรค์</li>
+            </ul>
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="btn" onclick="showPage('chat')">เริ่มใช้งาน Smart AI Assistant</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Smart AI Assistant &copy; 2026 | พัฒนาโดย นายธีรภัทร อนันต์ประเสริฐ</p>
+        <p>โครงการผู้ช่วยอัจฉริยะสำหรับนักเรียนและนักศึกษา</p>
+    </footer>
+
+    <script>
+        // ==================== Navigation ====================
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.querySelector(`.nav-link[data-page="${page}"]`)?.classList.add('active');
+            if (page === 'history') loadHistory();
+            if (page === 'chat') {
+                checkAuth();
+            }
+        }
+
+        // ==================== Chat System ====================
+        let currentMessages = [];
+        let currentCategory = 'general';
+        let conversationTitle = '';
+
+        const systemPrompts = {
+            education: "คุณเป็นครูผู้ช่วยอัจฉริยะ ช่วยอธิบายบทเรียนให้เข้าใจง่าย สรุปเนื้อหา และตอบคำถามด้านการเรียนสำหรับนักเรียนไทย ตอบเป็นภาษาไทยอย่างสุภาพและเป็นมิตร",
+            writing: "คุณเป็นผู้ช่วยด้านการเขียน ช่วยสรุปข้อความ ปรับปรุงภาษา เขียนเรียงความ และแนะนำการเขียนสำหรับนักเรียน ตอบเป็นภาษาไทย",
+            coding: "คุณเป็นผู้ช่วยด้านการเขียนโปรแกรม ช่วยอธิบายโค้ด แก้ปัญหา และแนะนำแนวทางการเขียนโปรแกรมอย่างเข้าใจง่ายสำหรับนักเรียน ตอบเป็นภาษาไทย",
+            general: "คุณเป็นผู้ช่วยอัจฉริยะสำหรับนักเรียนและนักศึกษา ช่วยตอบคำถามทั่วไป แนะนำการจัดการเวลา และให้ความรู้ที่เป็นประโยชน์ ตอบเป็นภาษาไทยอย่างสุภาพและเป็นมิตร"
+        };
+
+        const categoryNames = {
+            education: "การเรียนและการศึกษา",
+            writing: "การเขียนและสรุปข้อความ",
+            coding: "การเขียนโปรแกรม",
+            general: "ความรู้ทั่วไป"
+        };
+
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.getElementById('currentCategory').textContent = categoryNames[cat];
+            addSystemMessage(`เปลี่ยนหมวดหมู่เป็น: ${categoryNames[cat]}`);
+        }
+
+        function addSystemMessage(text) {
+            const messagesDiv = document.getElementById('messages');
+            const div = document.createElement('div');
+            div.className = 'message ai';
+            div.innerHTML = `<div class="sender">ระบบ</div>${text}`;
+            messagesDiv.appendChild(div);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function addMessage(role, text) {
+            const messagesDiv = document.getElementById('messages');
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+            const sender = role === 'user' ? 'คุณ' : 'Smart AI';
+            div.innerHTML = `<div class="sender">${sender}</div>${text.replace(/\n/g, '<br>')}`;
+            messagesDiv.appendChild(div);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            addMessage('user', text);
+            currentMessages.push({ role: 'user', content: text });
+            if (!conversationTitle) conversationTitle = text.substring(0, 40) + (text.length > 40 ? '...' : '');
+
+            input.value = '';
+            input.disabled = true;
+
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai typing';
+            typingDiv.innerHTML = `<div class="sender">Smart AI</div>กำลังคิด...`;
+            document.getElementById('messages').appendChild(typingDiv);
+            document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+
+            try {
+                const messagesForAI = [
+                    { role: 'system', content: systemPrompts[currentCategory] },
+                    ...currentMessages
+                ];
+
+                const response = await puter.ai.chat(messagesForAI, {
+                    model: 'gemini-2.5-flash',
+                    stream: false
+                });
+
+                typingDiv.remove();
+
+                let aiText = '';
+                if (typeof response === 'string') {
+                    aiText = response;
+                } else if (response.message && response.message.content) {
+                    aiText = response.message.content;
+                } else if (response.text) {
+                    aiText = response.text;
+                } else {
+                    aiText = JSON.stringify(response);
+                }
+
+                addMessage('ai', aiText);
+                currentMessages.push({ role: 'assistant', content: aiText });
+                saveToHistory();
+
+            } catch (error) {
+                typingDiv.remove();
+                addMessage('ai', 'ขออภัย เกิดข้อผิดพลาดในการเชื่อมต่อ AI<br>กรุณาลองเข้าสู่ระบบ Puter หรือลองใหม่อีกครั้ง<br><small>(' + (error.message || error) + ')</small>');
+                console.error(error);
+            }
+
+            input.disabled = false;
+            input.focus();
+        }
+
+        function newConversation() {
+            if (currentMessages.length > 0) {
+                if (confirm('เริ่มบทสนทนาใหม่? (บทสนทนาปัจจุบันจะถูกบันทึกอัตโนมัติ)')) {
+                    saveToHistory();
+                } else return;
+            }
+            currentMessages = [];
+            conversationTitle = '';
+            document.getElementById('messages').innerHTML = `
+                <div class="message ai">
+                    <div class="sender">Smart AI</div>
+                    สวัสดีครับ! เริ่มบทสนทนาใหม่ได้เลยครับ พิมพ์คำถามของคุณด้านล่าง
+                </div>
+            `;
+        }
+
+        function clearCurrentChat() {
+            if (confirm('ล้างประวัติแชตปัจจุบัน?')) {
+                currentMessages = [];
+                conversationTitle = '';
+                document.getElementById('messages').innerHTML = `
+                    <div class="message ai">
+                        <div class="sender">Smart AI</div>
+                        ล้างประวัติแล้ว เริ่มสนทนาใหม่ได้เลยครับ
+                    </div>
+                `;
+            }
+        }
+
+        function saveToHistory() {
+            if (currentMessages.length === 0) return;
+            let history = JSON.parse(localStorage.getItem('smartAI_history') || '[]');
+            const entry = {
+                title: conversationTitle || 'บทสนทนาใหม่',
+                date: new Date().toISOString(),
+                category: currentCategory,
+                messages: currentMessages
+            };
+            history.unshift(entry);
+            if (history.length > 50) history = history.slice(0, 50);
+            localStorage.setItem('smartAI_history', JSON.stringify(history));
+        }
+
+        async function checkAuth() {
+            try {
+                const user = await puter.auth.getUser();
+                if (user) {
+                    document.getElementById('authStatus').innerHTML = `<span class="signed-in">✅ เข้าสู่ระบบแล้ว: ${user.username || 'ผู้ใช้'}</span>`;
+                } else {
+                    document.getElementById('authStatus').textContent = 'ยังไม่ได้เข้าสู่ระบบ Puter';
+                }
+            } catch (e) {
+                document.getElementById('authStatus').textContent = 'กรุณาเข้าสู่ระบบ Puter เพื่อใช้งาน AI จริง';
+            }
+        }
+
+        // ==================== History Page ====================
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('smartAI_history') || '[]');
+            const container = document.getElementById('historyContainer');
+            const emptyMsg = document.getElementById('emptyMessage');
+            container.innerHTML = '';
+
+            if (history.length === 0) {
+                emptyMsg.style.display = 'block';
+                return;
+            }
+            emptyMsg.style.display = 'none';
+
+            history.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.onclick = () => openChat(index);
+                div.innerHTML = `
+                    <div>
+                        <strong>${item.title || 'บทสนทนา ' + (index + 1)}</strong>
+                        <div style="color: var(--text-light); font-size: 0.75rem;">${new Date(item.date).toLocaleString('th-TH')}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-light); margin-top: 0.3rem;">
+                            ${item.messages.length} ข้อความ | ${categoryNames[item.category] || 'ทั่วไป'}
+                        </div>
+                    </div>
+                    <button class="btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="event.stopPropagation(); deleteHistory(${index})">ลบ</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function openChat(index) {
+            const history = JSON.parse(localStorage.getItem('smartAI_history') || '[]');
+            const item = history[index];
+            if (item) {
+                currentMessages = item.messages || [];
+                currentCategory = item.category || 'general';
+                conversationTitle = item.title || '';
+                document.getElementById('currentCategory').textContent = categoryNames[currentCategory];
+                document.getElementById('messages').innerHTML = '';
+                currentMessages.forEach(msg => {
+                    addMessage(msg.role === 'user' ? 'user' : 'ai', msg.content);
+                });
+                showPage('chat');
+            }
+        }
+
+        function deleteHistory(index) {
+            if (confirm('ต้องการลบบทสนทนานี้หรือไม่?')) {
+                let history = JSON.parse(localStorage.getItem('smartAI_history') || '[]');
+                history.splice(index, 1);
+                localStorage.setItem('smartAI_history', JSON.stringify(history));
+                loadHistory();
+            }
+        }
+
+        function clearAllHistory() {
+            if (confirm('ต้องการล้างประวัติการสนทนาทั้งหมดหรือไม่?')) {
+                localStorage.removeItem('smartAI_history');
+                loadHistory();
+            }
+        }
+
+        // Initial check
+        window.addEventListener('load', () => {
+            checkAuth();
+        });
+    </script>
+</body>
+</html>
